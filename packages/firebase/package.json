@@ -1,0 +1,14 @@
+{
+  "name": "@nexaos/firebase",
+  "version": "0.0.1",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "firebase": "^10.0.0",
+    "firebase-admin": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.37",
+    "typescript": "^5.0.0"
+  }
+}
