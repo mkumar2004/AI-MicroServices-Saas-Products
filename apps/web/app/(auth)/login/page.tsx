@@ -19,7 +19,9 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      await signInWithEmailAndPassword(auth, form.email, form.password)
+      const userCred = await signInWithEmailAndPassword(auth, form.email, form.password)
+      const token = await userCred.user.getIdToken()
+      document.cookie = `token=${token}; path=/; max-age=3600; SameSite=Lax;`
       toast.success("Welcome back!")
       router.push("/dashboard")
     } catch (error: any) {
@@ -39,7 +41,7 @@ export default function LoginPage() {
           <p className="text-gray-400 mt-2">Sign in to your account</p>
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5" suppressHydrationWarning>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1.5">
                 Email
@@ -51,6 +53,7 @@ export default function LoginPage() {
                 placeholder="john@company.com"
                 value={form.email}
                 onChange={handleChange}
+                suppressHydrationWarning
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -65,12 +68,14 @@ export default function LoginPage() {
                 placeholder="Your password"
                 value={form.password}
                 onChange={handleChange}
+                suppressHydrationWarning
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
+              suppressHydrationWarning
               className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
             >
               {loading ? "Signing in..." : "Sign In"}

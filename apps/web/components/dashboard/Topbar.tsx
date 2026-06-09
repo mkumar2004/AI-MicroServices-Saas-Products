@@ -1,175 +1,56 @@
 "use client"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import {
-  LayoutDashboard,
-  ShoppingCart,
-  Users,
-  Mail,
-  HeadphonesIcon,
-  BookOpen,
-  UserCircle,
-  Brain,
-  Zap,
-  BarChart3,
-  Settings,
-  ClipboardList
-} from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
+import { LogOut, User, Building, Bell } from "lucide-react"
 
-const navItems = [
-  {
-    label: "Overview",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "PRODUCTS",
-    type: "heading",
-  },
-  {
-    label: "NexaStore",
-    href: "/dashboard/store/builder",
-    icon: ShoppingCart,
-    color: "text-blue-400",
-    bg: "bg-blue-500/10",
-  },
-  {
-    label: "NexaCRM",
-    href: "/dashboard/crm",
-    icon: Users,
-    color: "text-purple-400",
-    bg: "bg-purple-500/10",
-  },
-  {
-    label: "NexaMail",
-    href: "/dashboard/mail",
-    icon: Mail,
-    color: "text-green-400",
-    bg: "bg-green-500/10",
-  },
-  {
-    label: "NexaDesk",
-    href: "/dashboard/desk",
-    icon: HeadphonesIcon,
-    color: "text-yellow-400",
-    bg: "bg-yellow-500/10",
-  },
-  {
-    label: "NexaBooks",
-    href: "/dashboard/books",
-    icon: BookOpen,
-    color: "text-orange-400",
-    bg: "bg-orange-500/10",
-  },
-  {
-    label: "NexaHR",
-    href: "/dashboard/hr",
-    icon: UserCircle,
-    color: "text-pink-400",
-    bg: "bg-pink-500/10",
-  },
-  {
-    label: "NexaAI",
-    href: "/dashboard/ai",
-    icon: Brain,
-    color: "text-cyan-400",
-    bg: "bg-cyan-500/10",
-  },
-  {
-    label: "NexaFlow",
-    href: "/dashboard/flow",
-    icon: Zap,
-    color: "text-red-400",
-    bg: "bg-red-500/10",
-  },
-  {
-    label: "INSIGHTS",
-    type: "heading",
-  },
-  {
-    label: "Analytics",
-    href: "/dashboard/analytics",
-    icon: BarChart3,
-    color: "text-indigo-400",
-    bg: "bg-indigo-500/10",
-  },
-  {
-    label: "Settings",
-    href: "/dashboard/flow/settings",
-    icon: Settings,
-    color: "text-gray-400",
-    bg: "bg-gray-500/10",
-  },
-   {
-    label: "Docs",
-    href: "/dashboard/store/docs",
-    icon: ClipboardList,
-    color: "text-gray-400",
-    bg: "bg-gray-500/10",
-  },
-]
-
-export default function Sidebar() {
-  const pathname = usePathname()
+export default function Topbar() {
+  const { dbUser, org, logout } = useAuth()
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-64 bg-gray-900 border-r border-gray-800 flex flex-col z-50">
-
-      {/* Logo */}
-      <div className="p-6 border-b border-gray-800">
-        <h1 className="text-xl font-black text-white">
-          Tech<span className="text-blue-500">Mart</span>
-        </h1>
-        <p className="text-xs text-gray-500 mt-0.5">Business Platform</p>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-        {navItems.map((item, index) => {
-          if (item.type === "heading") {
-            return (
-              <p
-                key={index}
-                className="text-xs font-semibold text-gray-600 uppercase tracking-wider pt-4 pb-1 px-2"
-              >
-                {item.label}
-              </p>
-            )
-          }
-
-          const Icon = item.icon!
-          const isActive = pathname === item.href
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href!}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all group ${
-                isActive
-                  ? "bg-blue-600 text-white"
-                  : "text-gray-400 hover:text-white hover:bg-gray-800"
-              }`}
-            >
-              <div className={`p-1 rounded-lg ${isActive ? "bg-white/20" : item.bg || "bg-gray-800"}`}>
-                <Icon size={15} className={isActive ? "text-white" : item.color || "text-gray-400"} />
-              </div>
-              <span className="text-sm font-medium">{item.label}</span>
-            </Link>
-          )
-        })}
-      </nav>
-
-      {/* Bottom */}
-      <div className="p-4 border-t border-gray-800">
-        <div className="bg-gray-800 rounded-xl p-3">
-          <p className="text-xs text-gray-400">Free Plan</p>
-          <div className="w-full bg-gray-700 rounded-full h-1.5 mt-2">
-            <div className="bg-blue-500 h-1.5 rounded-full w-1/4" />
+    <header className="h-16 border-b border-gray-800 bg-gray-900/50 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-40">
+      {/* Organization Information */}
+      <div>
+        {org && (
+          <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <Building size={12} />
+            <span>{org.name}</span>
+            <span className="text-gray-700">•</span>
+            <span className="text-blue-400">{org.plan} Plan</span>
           </div>
-          <p className="text-xs text-gray-500 mt-1">25% used</p>
-        </div>
+        )}
       </div>
 
-    </aside>
+      {/* User Actions */}
+      <div className="flex items-center gap-4">
+        {/* Notification Icon */}
+        <button className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors relative">
+          <Bell size={18} />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-500 rounded-full" />
+        </button>
+
+        {/* User Info */}
+        <div className="flex items-center gap-3 border-l border-gray-800 pl-4">
+          <div className="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm uppercase">
+            {dbUser?.name ? dbUser.name.charAt(0) : <User size={14} />}
+          </div>
+          <div className="hidden md:block text-left">
+            <p className="text-sm font-semibold text-white leading-none">
+              {dbUser?.name || "User"}
+            </p>
+            <p className="text-xs text-gray-400 mt-1.5 capitalize leading-none">
+              {dbUser?.role || "Member"}
+            </p>
+          </div>
+        </div>
+
+        {/* Logout Button */}
+        <button
+          onClick={logout}
+          className="flex items-center gap-2 px-3.5 py-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/30 text-red-400 hover:text-red-300 text-sm font-medium rounded-xl transition-all duration-200"
+        >
+          <LogOut size={15} />
+          <span className="hidden sm:inline">Sign Out</span>
+        </button>
+      </div>
+    </header>
   )
 }

@@ -2,8 +2,9 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
+import { signInWithEmailAndPassword } from "firebase/auth"
 import { auth } from "@/lib/firebase"
+import { apiUrl } from "@/lib/api"
 import toast from "react-hot-toast"
 
 export default function RegisterPage() {
@@ -24,7 +25,7 @@ export default function RegisterPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      const res = await fetch("http://localhost:4001/api/auth/register", {
+      const res = await fetch(apiUrl("/api/auth/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -32,12 +33,14 @@ export default function RegisterPage() {
       const data = await res.json()
       if (!data.success) throw new Error(data.error)
 
-      const userCred = await createUserWithEmailAndPassword(
+      // Sign in since user is already created on backend
+      const userCred = await signInWithEmailAndPassword(
         auth,
         form.email,
         form.password
       )
-      await updateProfile(userCred.user, { displayName: form.name })
+      const token = await userCred.user.getIdToken()
+      document.cookie = `token=${token}; path=/; max-age=3600; SameSite=Lax;`
       toast.success("Account created! Welcome to NexaOS!")
       router.push("/dashboard")
     } catch (error: any) {
@@ -57,7 +60,7 @@ export default function RegisterPage() {
           <p className="text-gray-400 mt-2">Create your account</p>
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5" suppressHydrationWarning>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1.5">
                 Full Name
@@ -69,6 +72,7 @@ export default function RegisterPage() {
                 placeholder="John Doe"
                 value={form.name}
                 onChange={handleChange}
+                suppressHydrationWarning
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -83,6 +87,7 @@ export default function RegisterPage() {
                 placeholder="john@company.com"
                 value={form.email}
                 onChange={handleChange}
+                suppressHydrationWarning
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -97,6 +102,7 @@ export default function RegisterPage() {
                 placeholder="Acme Inc."
                 value={form.orgName}
                 onChange={handleChange}
+                suppressHydrationWarning
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -111,12 +117,14 @@ export default function RegisterPage() {
                 placeholder="Min 6 characters"
                 value={form.password}
                 onChange={handleChange}
+                suppressHydrationWarning
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
+              suppressHydrationWarning
               className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
             >
               {loading ? "Creating account..." : "Create Account"}
