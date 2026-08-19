@@ -97,7 +97,7 @@ export default function DashboardPage() {
       {/* Welcome */}
       <div>
         <h2 className="text-2xl font-bold text-white">
-          Welcome back, {user?.displayName?.split(" ")[0]} 👋
+          Welcome back, {user?.email?.split("@")[0]} 👋
         </h2>
         <p className="text-gray-400 mt-1">
           Here is what is happening in your business today.

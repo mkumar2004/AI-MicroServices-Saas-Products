@@ -40,7 +40,7 @@ export default function AnalyticsPage() {
       try {
         const token = await getToken()
         const res   = await fetch(
-          "http://localhost:4010/api/analytics/overview",
+          "http://localhost:4000/api/analytics/overview",
           { headers: { Authorization: `Bearer ${token}` } }
         )
         const json = await res.json()

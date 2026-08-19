@@ -1,57 +1,26 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/context/AuthContext"
 import Link from "next/link"
 import { Plus, Pencil, Trash2, Package } from "lucide-react"
 import toast from "react-hot-toast"
-
-interface Product {
-  id:       string
-  name:     string
-  price:    number
-  stock:    number
-  category: string
-  status:   string
-}
+import { useGetProductsQuery, useDeleteProductMutation } from "@/redux"
 
 export default function ProductsPage() {
-  const { getToken } = useAuth()
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading,  setLoading]  = useState(true)
+  const { data, isLoading } = useGetProductsQuery()
+  const [deleteProductMutation] = useDeleteProductMutation()
 
-  const fetchProducts = async () => {
-    try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4002/api/store/products", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      if (data.success) setProducts(data.data)
-    } catch {
-      toast.error("Failed to load products")
-    } finally {
-      setLoading(false)
-    }
-  }
+  const products = data?.data || []
 
   const deleteProduct = async (id: string) => {
     if (!confirm("Delete this product?")) return
     try {
-      const token = await getToken()
-      await fetch(`http://localhost:4002/api/store/products/${id}`, {
-        method:  "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      await deleteProductMutation(id).unwrap()
       toast.success("Product deleted")
-      fetchProducts()
     } catch {
       toast.error("Failed to delete product")
     }
   }
 
-  useEffect(() => { fetchProducts() }, [])
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="w-8 h-8 border-2 border-gray-700 border-t-blue-500 rounded-full animate-spin" />
@@ -123,11 +92,11 @@ export default function ProductsPage() {
                   </td>
                   <td className="px-6 py-4">
                     <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                      product.status === "active"
+                      (product.status || "active") === "active"
                         ? "bg-green-500/10 text-green-400"
                         : "bg-gray-700 text-gray-400"
                     }`}>
-                      {product.status}
+                      {product.status || "active"}
                     </span>
                   </td>
                   <td className="px-6 py-4">

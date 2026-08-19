@@ -1,84 +1,41 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/context/AuthContext"
+import { useState } from "react"
 import { DollarSign, Play, Check } from "lucide-react"
 import toast from "react-hot-toast"
-
-interface Payslip {
-  id:             string
-  employeeName:   string
-  department:     string
-  position:       string
-  month:          string
-  year:           string
-  basicSalary:    number
-  grossSalary:    number
-  totalDeductions:number
-  netSalary:      number
-  status:         string
-}
+import {
+  useGetPayrollQuery,
+  useGeneratePayrollMutation,
+  useProcessPayrollPaymentMutation,
+} from "@/redux"
 
 export default function PayrollPage() {
-  const { getToken } = useAuth()
-  const [payslips,  setPayslips]  = useState<Payslip[]>([])
-  const [loading,   setLoading]   = useState(true)
-  const [generating,setGenerating]= useState(false)
+  const { data, isLoading: loading } = useGetPayrollQuery()
+  const [generatePayrollMutation, { isLoading: generating }] = useGeneratePayrollMutation()
+  const [processPayrollPaymentMutation] = useProcessPayrollPaymentMutation()
+
   const [month, setMonth] = useState(new Date().getMonth() + 1)
   const [year,  setYear]  = useState(new Date().getFullYear())
 
-  const fetchPayroll = async () => {
-    try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4007/api/hr/payroll", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      if (data.success) setPayslips(data.data)
-    } catch {
-      toast.error("Failed to load payroll")
-    } finally {
-      setLoading(false)
-    }
-  }
+  const payslips = data?.data || []
 
   const generatePayroll = async () => {
-    setGenerating(true)
     try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4007/api/hr/payroll/generate", {
-        method:  "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify({ month: month.toString(), year: year.toString() }),
-      })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.error)
-      toast.success(`Generated ${data.data.length} payslips!`)
-      fetchPayroll()
+      const res = await generatePayrollMutation().unwrap()
+      if (!res.success) throw new Error("Failed to generate")
+      toast.success("Payroll generated successfully!")
     } catch (error: any) {
       toast.error(error.message || "Failed to generate payroll")
-    } finally {
-      setGenerating(false)
     }
   }
 
   const markPaid = async (id: string) => {
     try {
-      const token = await getToken()
-      await fetch(`http://localhost:4007/api/hr/payroll/${id}/pay`, {
-        method:  "PUT",
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      await processPayrollPaymentMutation(id).unwrap()
       toast.success("Marked as paid")
-      fetchPayroll()
     } catch {
       toast.error("Failed to update")
     }
   }
-
-  useEffect(() => { fetchPayroll() }, [])
 
   const months = [
     "January","February","March","April","May","June",

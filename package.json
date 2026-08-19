@@ -3,14 +3,10 @@
   "private": true,
   "scripts": {
     "dev": "turbo dev --concurrency=20",
-    "dev:services": "turbo run dev --filter=\"./services/*\" --concurrency=20",
+    "dev:api": "pnpm --filter @nexaos/api dev",
     "build": "turbo build",
-    "lint": "turbo lint",
-    "docker:build": "docker compose build",
-    "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f",
-    "docker:reset": "docker compose down -v && docker compose up -d --build"
+    "build:api": "pnpm --filter @nexaos/api build",
+    "lint": "turbo lint"
   },
   "devDependencies": {
     "turbo": "latest",
@@ -18,8 +14,8 @@
   },
   "packageManager": "pnpm@9.0.0",
   "dependencies": {
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
     "next-themes": "^0.4.6",
     "react": "^18.0.0"
   }

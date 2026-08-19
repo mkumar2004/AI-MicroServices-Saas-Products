@@ -65,7 +65,7 @@ export default function AIPage() {
       const token = await getToken()
 
       // Use streaming endpoint
-      const res = await fetch("http://localhost:4008/api/ai/stream", {
+      const res = await fetch("http://localhost:4000/api/ai/stream", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

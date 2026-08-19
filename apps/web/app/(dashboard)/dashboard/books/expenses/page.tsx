@@ -22,7 +22,7 @@ export default function ExpensesPage() {
   const fetchExpenses = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4006/api/books/expenses", {
+      const res   = await fetch("http://localhost:4000/api/books/expenses", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -38,7 +38,7 @@ export default function ExpensesPage() {
     if (!confirm("Delete this expense?")) return
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4006/api/books/expenses/${id}`, {
+      await fetch(`http://localhost:4000/api/books/expenses/${id}`, {
         method:  "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

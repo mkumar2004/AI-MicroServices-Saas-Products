@@ -54,7 +54,7 @@ export default function ChatPage() {
     const load = async () => {
       try {
         const token = await getToken()
-        const res   = await fetch("http://localhost:4005/api/desk/chat/sessions", {
+        const res   = await fetch("http://localhost:4000/api/desk/chat/sessions", {
           headers: { Authorization: `Bearer ${token}` },
         })
         const data = await res.json()
@@ -74,7 +74,7 @@ export default function ChatPage() {
     try {
       const token = await getToken()
       const res   = await fetch(
-        `http://localhost:4005/api/desk/chat/sessions/${session.id}/messages`,
+        `http://localhost:4000/api/desk/chat/sessions/${session.id}/messages`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
       const data = await res.json()

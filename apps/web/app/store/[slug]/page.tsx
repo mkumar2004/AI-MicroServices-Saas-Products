@@ -9,19 +9,11 @@ import {
   Sparkles, Package, MapPin,
   Phone, Mail, Menu, X,
 } from "lucide-react"
-
-interface Product {
-  id:          string
-  name:        string
-  price:       number
-  comparePrice?: number
-  images?:     string[]
-  category?:   string
-  stock:       number
-  tags?:       string[]
-  brand?:      string
-  slug?:       string
-}
+import {
+  useGetPublicStoreBySlugQuery,
+  useGetPublicProductsBySlugQuery,
+  Product,
+} from "@/redux"
 
 interface Store {
   id:           string
@@ -49,6 +41,11 @@ export default function StorePage() {
   const { slug }  = useParams()
   const router    = useRouter()
 
+  const storeSlug = typeof slug === "string" ? slug : Array.isArray(slug) ? slug[0] : ""
+
+  const { data: storeData, isLoading: storeLoading, isError: storeError } = useGetPublicStoreBySlugQuery(storeSlug, { skip: !storeSlug })
+  const { data: productsData, isLoading: productsLoading } = useGetPublicProductsBySlugQuery(storeSlug, { skip: !storeSlug })
+
   const [store,      setStore]      = useState<Store | null>(null)
   const [products,   setProducts]   = useState<Product[]>([])
   const [filtered,   setFiltered]   = useState<Product[]>([])
@@ -56,55 +53,32 @@ export default function StorePage() {
   const [cart,       setCart]       = useState<CartItem[]>([])
   const [showCart,   setShowCart]   = useState(false)
   const [showMenu,   setShowMenu]   = useState(false)
-  const [loading,    setLoading]    = useState(true)
   const [search,     setSearch]     = useState("")
   const [activecat,  setActiveCat]  = useState("All")
   const [sortBy,     setSortBy]     = useState("default")
   const [wishlist,   setWishlist]   = useState<string[]>([])
-  const [notFound,   setNotFound]   = useState(false)
 
-  // ─── Load store + products ─────────────────
+  const loading = storeLoading || productsLoading
+  const notFound = storeError || (storeData && !storeData.success)
+
   useEffect(() => {
-    const load = async () => {
-      try {
-        // Get store by slug
-        const storeRes = await fetch(
-          `http://localhost:4002/api/store/builder/public/${slug}`
-        )
-        const storeData = await storeRes.json()
-
-        if (!storeData.success) {
-          setNotFound(true)
-          setLoading(false)
-          return
-        }
-
-        setStore(storeData.data)
-
-        // Get products for this store
-        const productsRes = await fetch(
-          `http://localhost:4002/api/store/products/public?storeSlug=${slug}`
-        )
-        const productsData = await productsRes.json()
-
-        const prods = productsData.data || []
-        setProducts(prods)
-        setFiltered(prods)
-
-        // Extract categories
-        const cats = ["All", ...Array.from(new Set(
-  prods.map((p: Product) => p.category).filter(Boolean)
-))] as string[]
-        setCategories(cats)
-
-      } catch (err) {
-        setNotFound(true)
-      } finally {
-        setLoading(false)
-      }
+    if (storeData?.data) {
+      setStore(storeData.data)
     }
-    load()
-  }, [slug])
+  }, [storeData])
+
+  useEffect(() => {
+    if (productsData?.data) {
+      const prods = productsData.data || []
+      setProducts(prods)
+      setFiltered(prods)
+
+      const cats = ["All", ...Array.from(new Set(
+        prods.map((p: Product) => p.category).filter(Boolean)
+      ))] as string[]
+      setCategories(cats)
+    }
+  }, [productsData])
 
   // ─── Filter + Sort ─────────────────────────
   useEffect(() => {

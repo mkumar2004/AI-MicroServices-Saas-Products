@@ -30,7 +30,7 @@ export const useFlowSocket = (workflowId: string | null) => {
 
     console.log("🔌 Connecting to flow socket...")
 
-    const socket = io("http://localhost:4009", {
+    const socket = io("http://localhost:4000", {
       transports: ["websocket", "polling"],
     })
 

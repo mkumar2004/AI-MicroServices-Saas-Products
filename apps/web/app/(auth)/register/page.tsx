@@ -2,8 +2,6 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { signInWithEmailAndPassword } from "firebase/auth"
-import { auth } from "@/lib/firebase"
 import { apiUrl } from "@/lib/api"
 import toast from "react-hot-toast"
 
@@ -33,13 +31,11 @@ export default function RegisterPage() {
       const data = await res.json()
       if (!data.success) throw new Error(data.error)
 
-      // Sign in since user is already created on backend
-      const userCred = await signInWithEmailAndPassword(
-        auth,
-        form.email,
-        form.password
-      )
-      const token = await userCred.user.getIdToken()
+      const uid = data.data?.uid || "dev-user"
+      const orgId = data.data?.orgId || "dev-org"
+      const payload = { email: form.email, user_id: uid, role: "admin", orgId }
+      const token = "mock-token-" + btoa(JSON.stringify(payload))
+
       document.cookie = `token=${token}; path=/; max-age=3600; SameSite=Lax;`
       toast.success("Account created! Welcome to NexaOS!")
       router.push("/dashboard")

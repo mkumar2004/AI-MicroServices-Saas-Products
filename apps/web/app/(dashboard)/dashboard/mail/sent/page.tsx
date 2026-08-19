@@ -1,39 +1,11 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/context/AuthContext"
 import Link from "next/link"
 import { Send, PenSquare } from "lucide-react"
-import toast from "react-hot-toast"
-
-interface Email {
-  id:        string
-  to:        string
-  subject:   string
-  createdAt: string
-}
+import { useGetEmailsQuery } from "@/redux"
 
 export default function SentPage() {
-  const { getToken } = useAuth()
-  const [emails,  setEmails]  = useState<Email[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const fetch_ = async () => {
-      try {
-        const token = await getToken()
-        const res   = await fetch("http://localhost:4004/api/mail?folder=sent", {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json()
-        if (data.success) setEmails(data.data)
-      } catch {
-        toast.error("Failed to load sent emails")
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetch_()
-  }, [])
+  const { data, isLoading: loading } = useGetEmailsQuery({ folder: "sent" })
+  const emails = data?.data || []
 
   return (
     <div className="flex gap-6 h-full">
@@ -89,7 +61,7 @@ export default function SentPage() {
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-white">{email.subject}</p>
                   <p className="text-xs text-gray-600">
-                    {new Date(email.createdAt).toLocaleDateString()}
+                    {email.createdAt ? new Date(email.createdAt).toLocaleDateString() : ""}
                   </p>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">To: {email.to}</p>

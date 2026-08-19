@@ -54,14 +54,14 @@ export default function CreateProductPage() {
       try {
         const token = await getToken()
         const res   = await fetch(
-          "http://localhost:4002/api/store/builder/my-stores",
+          "http://localhost:4000/api/store/builder/my-stores",
           { headers: { Authorization: `Bearer ${token}` } }
         )
         const data = await res.json()
         if (data.success && data.data.length > 0) {
           const storeId = data.data[0].id
           const catRes  = await fetch(
-            `http://localhost:4002/api/store/builder/${storeId}/categories`,
+            `http://localhost:4000/api/store/builder/${storeId}/categories`,
             { headers: { Authorization: `Bearer ${token}` } }
           )
           const catData = await catRes.json()
@@ -130,7 +130,7 @@ export default function CreateProductPage() {
     setAiLoading(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4008/api/ai/generate", {
+      const res   = await fetch("http://localhost:4000/api/ai/generate", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",
@@ -172,7 +172,7 @@ export default function CreateProductPage() {
     setLoading(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4002/api/store/products", {
+      const res   = await fetch("http://localhost:4000/api/store/products", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

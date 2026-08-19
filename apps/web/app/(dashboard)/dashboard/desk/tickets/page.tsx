@@ -41,8 +41,8 @@ export default function TicketsPage() {
     try {
       const token = await getToken()
       const url   = filter === "all"
-        ? "http://localhost:4005/api/desk/tickets"
-        : `http://localhost:4005/api/desk/tickets?status=${filter}`
+        ? "http://localhost:4000/api/desk/tickets"
+        : `http://localhost:4000/api/desk/tickets?status=${filter}`
 
       const res  = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },

@@ -46,7 +46,7 @@ export default function TicketDetailPage() {
   const fetchTicket = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch(`http://localhost:4005/api/desk/tickets/${id}`, {
+      const res   = await fetch(`http://localhost:4000/api/desk/tickets/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -61,7 +61,7 @@ export default function TicketDetailPage() {
   const updateStatus = async (status: string) => {
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4005/api/desk/tickets/${id}/status`, {
+      await fetch(`http://localhost:4000/api/desk/tickets/${id}/status`, {
         method:  "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -82,7 +82,7 @@ export default function TicketDetailPage() {
     setSending(true)
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4005/api/desk/tickets/${id}/reply`, {
+      await fetch(`http://localhost:4000/api/desk/tickets/${id}/reply`, {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

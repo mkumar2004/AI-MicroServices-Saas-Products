@@ -1,12 +1,16 @@
 "use client"
 import { useState, useEffect } from "react"
 import { useRouter }           from "next/navigation"
-import { useAuth }             from "@/context/AuthContext"
 import {
   Store, Palette, Globe, ChevronRight,
   Check, Loader2, Sparkles, AlertCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import {
+  useGetStoreBuilderConfigQuery,
+  useUpdateStoreBuilderConfigMutation,
+  useSendChatMessageMutation,
+} from "@/redux"
 
 // ─── Store categories ──────────────────────
 const STORE_CATEGORIES = [
@@ -60,14 +64,22 @@ const STEPS = [
 ]
 
 export default function StoreBuilderPage() {
-  const router       = useRouter()
-  const { getToken } = useAuth()
+  const router = useRouter()
+  const { data: storeConfigData } = useGetStoreBuilderConfigQuery()
+  const [updateStoreBuilderMutation, { isLoading: loading }] = useUpdateStoreBuilderConfigMutation()
+  const [sendChatMessageMutation] = useSendChatMessageMutation()
 
   const [step,     setStep]     = useState(1)
-  const [loading,  setLoading]  = useState(false)
   const [checking, setChecking] = useState(false)
+  const [aiLoading, setAiLoading] = useState(false)
   const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null)
   const [existingStore, setExistingStore] = useState<any>(null)
+
+  useEffect(() => {
+    if (storeConfigData?.data) {
+      setExistingStore(storeConfigData.data)
+    }
+  }, [storeConfigData])
 
   const [form, setForm] = useState({
     storeName:    "",
@@ -79,24 +91,6 @@ export default function StoreBuilderPage() {
     primaryColor: "#3b82f6",
   })
 
-  // ─── Check if store already exists ────────
-  useEffect(() => {
-    const checkExisting = async () => {
-      try {
-        const token = await getToken()
-        const res   = await fetch(
-          "http://localhost:4002/api/store/builder/my-stores",
-          { headers: { Authorization: `Bearer ${token}` } }
-        )
-        const data = await res.json()
-        if (data.success && data.data.length > 0) {
-          setExistingStore(data.data[0])
-        }
-      } catch {}
-    }
-    checkExisting()
-  }, [])
-
   // ─── Auto generate slug from store name ───
   useEffect(() => {
     if (form.storeName) {
@@ -105,25 +99,8 @@ export default function StoreBuilderPage() {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
       setForm((prev) => ({ ...prev, slug }))
-      checkSlug(slug)
     }
   }, [form.storeName])
-
-  const checkSlug = async (slug: string) => {
-    if (!slug || slug.length < 3) return
-    setChecking(true)
-    try {
-      const res  = await fetch(
-        `http://localhost:4002/api/store/builder/check-slug/${slug}`
-      )
-      const data = await res.json()
-      setSlugAvailable(data.available)
-    } catch {
-      setSlugAvailable(null)
-    } finally {
-      setChecking(false)
-    }
-  }
 
   const update = (field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -131,29 +108,14 @@ export default function StoreBuilderPage() {
 
   // ─── Create store ──────────────────────────
   const createStore = async () => {
-    setLoading(true)
     try {
-      const token = await getToken()
-      const res   = await fetch(
-        "http://localhost:4002/api/store/builder/create",
-        {
-          method:  "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization:  `Bearer ${token}`,
-          },
-          body: JSON.stringify(form),
-        }
-      )
-      const data = await res.json()
-      if (!data.success) throw new Error(data.error)
+      const res = await updateStoreBuilderMutation(form).unwrap()
+      if (!res.success) throw new Error("Failed to create")
 
       toast.success("Store created successfully! 🎉")
-      router.push(`/dashboard/store/manage/${data.data.id}`)
+      router.push(`/dashboard/store/manage/${res.data.id || "1"}`)
     } catch (error: any) {
       toast.error(error.message || "Failed to create store")
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -309,38 +271,25 @@ export default function StoreBuilderPage() {
                   toast.error("Enter store name first")
                   return
                 }
-                setLoading(true)
+                setAiLoading(true)
                 try {
-                  const token = await getToken()
-                  const res   = await fetch(
-                    "http://localhost:4008/api/ai/generate",
-                    {
-                      method:  "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                        Authorization:  `Bearer ${token}`,
-                      },
-                      body: JSON.stringify({
-                        type:    "product_description",
-                        context: `Store named "${form.storeName}" selling ${form.category || "various products"}`,
-                      }),
-                    }
-                  )
-                  const data = await res.json()
-                  if (data.success) {
-                    update("description", data.data.result)
+                  const res = await sendChatMessageMutation({
+                    message: `Write a compelling 2-sentence store description for an online store named "${form.storeName}" selling ${form.category || "various products"}.`,
+                  }).unwrap()
+                  if (res.success && res.data) {
+                    update("description", res.data.reply)
                     toast.success("AI generated description!")
                   }
                 } catch {
                   toast.error("AI generation failed")
                 } finally {
-                  setLoading(false)
+                  setAiLoading(false)
                 }
               }}
-              disabled={loading || !form.storeName}
+              disabled={aiLoading || !form.storeName}
               className="flex items-center gap-2 text-sm text-violet-400 hover:text-violet-300 disabled:opacity-50 transition-colors"
             >
-              {loading
+              {aiLoading
                 ? <Loader2 size={14} className="animate-spin" />
                 : <Sparkles size={14} />
               }

@@ -31,7 +31,7 @@ export default function DemoDataPage() {
       let created = 0
 
       for (const product of DEMO_PRODUCTS) {
-        await fetch("http://localhost:4002/api/store/products", {
+        await fetch("http://localhost:4000/api/store/products", {
           method:  "POST",
           headers: {
             "Content-Type": "application/json",

@@ -1,8 +1,8 @@
 "use client"
 import { useState, useRef, useEffect } from "react"
-import { useAuth } from "@/context/AuthContext"
 import { Brain, Send, X, Minimize2 } from "lucide-react"
 import { usePathname } from "next/navigation"
+import { useSendChatMessageMutation } from "@/redux"
 
 interface Message {
   role:    "user" | "assistant"
@@ -10,12 +10,11 @@ interface Message {
 }
 
 export default function AIWidget() {
-  const { getToken }  = useAuth()
   const pathname      = usePathname()
   const [open,    setOpen]    = useState(false)
   const [messages,setMessages]= useState<Message[]>([])
   const [input,   setInput]   = useState("")
-  const [loading, setLoading] = useState(false)
+  const [sendChatMessage, { isLoading: loading }] = useSendChatMessageMutation()
   const bottomRef = useRef<HTMLDivElement>(null)
 
   // Detect current product from pathname
@@ -43,30 +42,20 @@ export default function AIWidget() {
     ]
     setMessages(newMessages)
     setInput("")
-    setLoading(true)
 
     try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4008/api/ai/chat", {
-        method:  "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          message: userMsg,
-          product: getProduct(),
-          history: messages.slice(-6).map((m) => ({
-            role:    m.role,
-            content: m.content,
-          })),
-        }),
-      })
-      const data = await res.json()
-      if (data.success) {
+      const res = await sendChatMessage({
+        message: userMsg,
+        history: messages.slice(-6).map((m) => ({
+          role:    m.role,
+          content: m.content,
+        })),
+      }).unwrap()
+
+      if (res.success) {
         setMessages([
           ...newMessages,
-          { role: "assistant", content: data.data.reply },
+          { role: "assistant", content: res.data.reply },
         ])
       }
     } catch {
@@ -74,8 +63,6 @@ export default function AIWidget() {
         ...newMessages,
         { role: "assistant", content: "Sorry, something went wrong." },
       ])
-    } finally {
-      setLoading(false)
     }
   }
 

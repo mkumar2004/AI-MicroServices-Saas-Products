@@ -1,15 +1,15 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { useAuth } from "@/context/AuthContext"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import toast from "react-hot-toast"
+import { useCreateEmployeeMutation } from "@/redux"
 
 export default function NewEmployeePage() {
-  const router       = useRouter()
-  const { getToken } = useAuth()
-  const [loading, setLoading] = useState(false)
+  const router = useRouter()
+  const [createEmployeeMutation, { isLoading: loading }] = useCreateEmployeeMutation()
+
   const [form, setForm] = useState({
     firstName:  "",
     lastName:   "",
@@ -29,25 +29,19 @@ export default function NewEmployeePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
     try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4007/api/hr/employees", {
-        method:  "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
-      })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.error)
+      const res = await createEmployeeMutation({
+        ...form,
+        name: `${form.firstName} ${form.lastName}`.trim(),
+        salary: Number(form.salary) || 0,
+        status: "active",
+      }).unwrap()
+
+      if (!res.success) throw new Error("Failed to create employee")
       toast.success("Employee added!")
       router.push("/dashboard/hr/employees")
     } catch (error: any) {
       toast.error(error.message || "Failed to add employee")
-    } finally {
-      setLoading(false)
     }
   }
 

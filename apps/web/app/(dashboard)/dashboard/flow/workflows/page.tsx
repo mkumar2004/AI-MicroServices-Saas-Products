@@ -24,7 +24,7 @@ export default function WorkflowsPage() {
   const fetchWorkflows = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4009/api/flow/workflows", {
+      const res   = await fetch("http://localhost:4000/api/flow/workflows", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -40,7 +40,7 @@ export default function WorkflowsPage() {
     try {
       const token = await getToken()
       const res   = await fetch(
-        `http://localhost:4009/api/flow/workflows/${id}/toggle`,
+        `http://localhost:4000/api/flow/workflows/${id}/toggle`,
         {
           method:  "PUT",
           headers: { Authorization: `Bearer ${token}` },
@@ -59,7 +59,7 @@ export default function WorkflowsPage() {
   const runWorkflow = async (id: string) => {
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4009/api/flow/workflows/${id}/run`, {
+      await fetch(`http://localhost:4000/api/flow/workflows/${id}/run`, {
         method:  "POST",
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -74,7 +74,7 @@ export default function WorkflowsPage() {
     if (!confirm("Delete this workflow?")) return
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4009/api/flow/workflows/${id}`, {
+      await fetch(`http://localhost:4000/api/flow/workflows/${id}`, {
         method:  "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

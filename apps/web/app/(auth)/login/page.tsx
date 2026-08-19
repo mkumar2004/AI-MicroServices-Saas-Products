@@ -2,8 +2,6 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { signInWithEmailAndPassword } from "firebase/auth"
-import { auth } from "@/lib/firebase"
 import toast from "react-hot-toast"
 
 export default function LoginPage() {
@@ -19,8 +17,8 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      const userCred = await signInWithEmailAndPassword(auth, form.email, form.password)
-      const token = await userCred.user.getIdToken()
+      const payload = { email: form.email, user_id: "dev-user", role: "admin", orgId: "dev-org" }
+      const token = "mock-token-" + btoa(JSON.stringify(payload))
       document.cookie = `token=${token}; path=/; max-age=3600; SameSite=Lax;`
       toast.success("Welcome back!")
       router.push("/dashboard")

@@ -30,7 +30,7 @@ export default function FlowSettingsPage() {
   const checkStatus = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4009/api/flow/google/status", {
+      const res   = await fetch("http://localhost:4000/api/flow/google/status", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -46,7 +46,7 @@ export default function FlowSettingsPage() {
     setConnecting(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4009/api/flow/google/auth", {
+      const res   = await fetch("http://localhost:4000/api/flow/google/auth", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -63,7 +63,7 @@ export default function FlowSettingsPage() {
     if (!confirm("Disconnect Google?")) return
     try {
       const token = await getToken()
-      await fetch("http://localhost:4009/api/flow/google/disconnect", {
+      await fetch("http://localhost:4000/api/flow/google/disconnect", {
         method:  "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

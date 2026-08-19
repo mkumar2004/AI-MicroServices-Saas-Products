@@ -1,6 +1,4 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/context/AuthContext"
 import Link from "next/link"
 import {
   Users,
@@ -10,30 +8,11 @@ import {
   DollarSign,
   ArrowRight,
 } from "lucide-react"
-import toast from "react-hot-toast"
+import { useGetEmployeesQuery } from "@/redux"
 
 export default function HRPage() {
-  const { getToken } = useAuth()
-  const [empCount, setEmpCount] = useState(0)
-  const [loading,  setLoading]  = useState(true)
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const token = await getToken()
-        const res   = await fetch("http://localhost:4007/api/hr/employees", {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json()
-        if (data.success) setEmpCount(data.data.length)
-      } catch {
-        toast.error("Failed to load HR data")
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [])
+  const { data } = useGetEmployeesQuery()
+  const empCount = data?.data?.length || 0
 
   const stats = [
     { label: "Total Employees", value: empCount.toString(), icon: Users,    color: "text-blue-400",   bg: "bg-blue-500/10"   },

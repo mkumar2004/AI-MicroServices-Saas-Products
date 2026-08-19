@@ -153,7 +153,7 @@ export default function DocsPage() {
             <Section title="2. Add Products">
               <p className="text-sm text-gray-400">Add products manually or use the API.</p>
               <CodeBlock language="bash" code={
-`curl -X POST http://localhost:4002/api/store/products \\
+`curl -X POST http://localhost:4000/api/store/products \\
   -H "Authorization: Bearer YOUR_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -299,7 +299,7 @@ export default function MyPage() {
               <p className="text-gray-400">
                 {"Base URL: "}
                 <code className="text-blue-400 font-mono bg-gray-800 px-2 py-0.5 rounded">
-                  http://localhost:4002/api/store
+                  http://localhost:4000/api/store
                 </code>
               </p>
             </div>
@@ -317,7 +317,7 @@ export default function MyPage() {
 
             <Section title="Create Product">
               <CodeBlock language="bash" code={
-`curl -X POST http://localhost:4002/api/store/products \\
+`curl -X POST http://localhost:4000/api/store/products \\
   -H "Authorization: Bearer YOUR_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -356,7 +356,7 @@ export default function MyPage() {
               <CodeBlock language="javascript" code={
 `// No authentication needed
 const response = await fetch(
-  'http://localhost:4002/api/store/products/public?storeSlug=techmart'
+  'http://localhost:4000/api/store/products/public?storeSlug=techmart'
 )
 const { data: products } = await response.json()
 
@@ -388,7 +388,7 @@ products.forEach(product => {
 
             <Section title="Create Order">
               <CodeBlock language="bash" code={
-`curl -X POST http://localhost:4002/api/store/payment/checkout \\
+`curl -X POST http://localhost:4000/api/store/payment/checkout \\
   -H "Authorization: Bearer YOUR_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -449,7 +449,7 @@ products.forEach(product => {
 
             <Section title="Update Stock">
               <CodeBlock language="bash" code={
-`curl -X PUT http://localhost:4002/api/store/stock/PRODUCT_ID \\
+`curl -X PUT http://localhost:4000/api/store/stock/PRODUCT_ID \\
   -H "Authorization: Bearer YOUR_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{ "stock": 100, "reason": "Restocked from supplier" }'
@@ -462,7 +462,7 @@ products.forEach(product => {
             <Section title="Bulk Update">
               <CodeBlock language="javascript" code={
 `const res = await fetch(
-  'http://localhost:4002/api/store/stock/bulk-update',
+  'http://localhost:4000/api/store/stock/bulk-update',
   {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer YOUR_TOKEN' },
@@ -595,7 +595,7 @@ app.listen(3001)`
               <CodeBlock language="javascript" code={
 `async function getProducts(storeSlug) {
   const res = await fetch(
-    'http://localhost:4002/api/store/products/public?storeSlug=' + storeSlug
+    'http://localhost:4000/api/store/products/public?storeSlug=' + storeSlug
   )
   const { data } = await res.json()
   return data
@@ -642,13 +642,13 @@ export function useCart() {
 
 cron.schedule('0 * * * *', async () => {
   const res = await fetch(
-    'http://localhost:4002/api/store/stock/low',
+    'http://localhost:4000/api/store/stock/low',
     { headers: { 'Authorization': 'Bearer YOUR_TOKEN' } }
   )
   const { data: lowStock } = await res.json()
 
   if (lowStock.length > 0) {
-    await fetch('http://localhost:4002/api/store/stock/alert/test', {
+    await fetch('http://localhost:4000/api/store/stock/alert/test', {
       method:  'POST',
       headers: { 'Authorization': 'Bearer YOUR_TOKEN', 'Content-Type': 'application/json' },
       body:    JSON.stringify({ email: 'admin@example.com' })
@@ -667,13 +667,13 @@ export default function ShopPage() {
   const [cart,     setCart]     = useState([])
 
   useEffect(() => {
-    fetch('http://localhost:4002/api/store/products/public?storeSlug=mk')
+    fetch('http://localhost:4000/api/store/products/public?storeSlug=mk')
       .then(r => r.json())
       .then(({ data }) => setProducts(data))
   }, [])
 
   const checkout = async () => {
-    const res = await fetch('http://localhost:4002/api/store/payment/checkout', {
+    const res = await fetch('http://localhost:4000/api/store/payment/checkout', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

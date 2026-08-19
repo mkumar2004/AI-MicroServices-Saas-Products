@@ -112,8 +112,8 @@
 
 //       const isUpdate = !!workflowId
 //       const url      = isUpdate
-//         ? `http://localhost:4009/api/flow/workflows/${workflowId}`
-//         : "http://localhost:4009/api/flow/workflows"
+//         ? `http://localhost:4000/api/flow/workflows/${workflowId}`
+//         : "http://localhost:4000/api/flow/workflows"
 
 //       const res  = await fetch(url, {
 //         method:  isUpdate ? "PUT" : "POST",
@@ -160,7 +160,7 @@
 //       console.log("📦 Trigger data:", triggerData)
 
 //       const res = await fetch(
-//         `http://localhost:4009/api/flow/workflows/${workflowId}/run`,
+//         `http://localhost:4000/api/flow/workflows/${workflowId}/run`,
 //         {
 //           method:  "POST",
 //           headers: {
@@ -348,7 +348,6 @@
 "use client"
 import { useState, useEffect }  from "react"
 import { useFlowStore }         from "./store/flowStore"
-import { useAuth }              from "@/context/AuthContext"
 import {
   Play, Save, Trash2, ChevronLeft,
   Loader2, X, Plus, FlaskConical,
@@ -356,6 +355,11 @@ import {
 } from "lucide-react"
 import Link  from "next/link"
 import toast from "react-hot-toast"
+import {
+  useCreateWorkflowMutation,
+  useUpdateWorkflowMutation,
+  useRunWorkflowMutation,
+} from "@/redux"
 
 const stop = (e: any) => e.stopPropagation()
 
@@ -450,7 +454,9 @@ export default function FlowToolbar() {
     resetFlow,
   } = useFlowStore()
 
-  const { getToken } = useAuth()
+  const [createWorkflowMutation] = useCreateWorkflowMutation()
+  const [updateWorkflowMutation] = useUpdateWorkflowMutation()
+  const [runWorkflowMutation]    = useRunWorkflowMutation()
 
   const [showTest,    setShowTest]    = useState(false)
   const [testFields,  setTestFields]  = useState<{ key: string; value: string }[]>([])
@@ -498,7 +504,7 @@ export default function FlowToolbar() {
         const key = match[1].trim().replace("trigger.", "")
         if (!key.includes("ai_") && !key.includes("gmail_") && !key.includes("telegram_")) {
           if (!hints[key]) hints[key] = []
-          const label = node.data?.label || node.type
+          const label = String(node.data?.label || node.type || "Node")
           if (!hints[key].includes(label)) {
             hints[key].push(label)
           }
@@ -560,7 +566,6 @@ export default function FlowToolbar() {
 
     setIsSaving(true)
     try {
-      const token       = await getToken()
       const triggerNode = nodes.find((n) => n.type === "trigger")
 
       const payload = {
@@ -588,28 +593,21 @@ export default function FlowToolbar() {
       }
 
       const isUpdate = !!workflowId
-      const url      = isUpdate
-        ? `http://localhost:4009/api/flow/workflows/${workflowId}`
-        : "http://localhost:4009/api/flow/workflows"
+      let res: any
+      if (isUpdate) {
+        res = await updateWorkflowMutation({ id: workflowId, data: payload }).unwrap()
+      } else {
+        res = await createWorkflowMutation(payload).unwrap()
+      }
 
-      const res  = await fetch(url, {
-        method:  isUpdate ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      })
-
-      const data = await res.json()
-      if (data.success) {
-        if (!isUpdate && data.data?.id) setWorkflowId(data.data.id)
+      if (res.success) {
+        if (!isUpdate && res.data?.id) setWorkflowId(res.data.id)
         toast.success(`Saved! ${nodes.length} nodes ✅`)
       } else {
-        toast.error("Save failed: " + (data.error || "unknown"))
+        toast.error("Save failed")
       }
     } catch (err: any) {
-      toast.error("Error: " + err.message)
+      toast.error("Error: " + (err.message || "Failed to save"))
     } finally {
       setIsSaving(false)
     }
@@ -625,35 +623,22 @@ export default function FlowToolbar() {
   }
 
   const executeRun = async () => {
-    if (!validateFields()) return
+    if (!validateFields() || !workflowId) return
 
     setIsRunning(true)
     setShowTest(false)
 
     try {
-      const token       = await getToken()
       const triggerData = buildTriggerData()
+      const res = await runWorkflowMutation({ id: workflowId, triggerData }).unwrap()
 
-      const res = await fetch(
-        `http://localhost:4009/api/flow/workflows/${workflowId}/run`,
-        {
-          method:  "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization:  `Bearer ${token}`,
-          },
-          body: JSON.stringify(triggerData),
-        }
-      )
-
-      const data = await res.json()
-      if (data.success) {
+      if (res.success) {
         toast.success("Workflow running! 🚀")
       } else {
-        toast.error(data.error || "Run failed")
+        toast.error("Run failed")
       }
     } catch (err: any) {
-      toast.error("Error: " + err.message)
+      toast.error("Error: " + (err.message || "Failed to run"))
     } finally {
       setTimeout(() => setIsRunning(false), 5000)
     }

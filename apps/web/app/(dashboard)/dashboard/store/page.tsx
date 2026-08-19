@@ -77,12 +77,11 @@ const storeCards = [
   href:  "/dashboard/store/docs",
   icon:  Book,
   color: "text-orange-400",
-  bg:    "bg-orange-500/10",
-}
-
+  }
 ]
-const router = useRouter()
+
 export default function StorePage() {
+  const router = useRouter()
   return (
     <div className="space-y-8">
 

@@ -39,10 +39,10 @@ export default function QueuePage() {
     try {
       const token = await getToken()
       const [statsRes, jobsRes] = await Promise.all([
-        fetch("http://localhost:4009/api/flow/queue/stats", {
+        fetch("http://localhost:4000/api/flow/queue/stats", {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch("http://localhost:4009/api/flow/queue/jobs", {
+        fetch("http://localhost:4000/api/flow/queue/jobs", {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ])
@@ -63,7 +63,7 @@ export default function QueuePage() {
   const retryJob = async (jobId: string) => {
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4009/api/flow/queue/jobs/${jobId}/retry`, {
+      await fetch(`http://localhost:4000/api/flow/queue/jobs/${jobId}/retry`, {
         method:  "POST",
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -77,7 +77,7 @@ export default function QueuePage() {
   const deleteJob = async (jobId: string) => {
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4009/api/flow/queue/jobs/${jobId}`, {
+      await fetch(`http://localhost:4000/api/flow/queue/jobs/${jobId}`, {
         method:  "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

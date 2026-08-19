@@ -31,7 +31,7 @@ export default function DealsPage() {
   const fetchDeals = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4003/api/crm/deals", {
+      const res   = await fetch("http://localhost:4000/api/crm/deals", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -47,7 +47,7 @@ export default function DealsPage() {
     e.preventDefault()
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4003/api/crm/deals", {
+      const res   = await fetch("http://localhost:4000/api/crm/deals", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

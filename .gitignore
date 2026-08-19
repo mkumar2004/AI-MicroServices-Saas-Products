@@ -1,7 +1,33 @@
-node_modules
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment files and local secrets (DO NOT COMMIT)
 .env
-.env.local
-dist
-.next
-.turbo
+.env.*
+!.env.example
+*.env
+
+# Local Dev Stores & Databases
+.devdb.json
+*.db
+*.sqlite
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+.turbo/
+
+# Logs & Diagnostics
 *.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# System & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

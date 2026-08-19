@@ -1,6 +1,6 @@
 "use client"
 import { useState, useRef, useEffect } from "react"
-import { useAuth }                     from "@/context/AuthContext"
+import { useAuth } from "@/context/AuthContext"
 import {
   Sparkles, Send, Loader2, Bot,
   User, TrendingUp, Package,
@@ -8,6 +8,12 @@ import {
   ChevronRight, RefreshCw, X,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import {
+  useGetProductsQuery,
+  useGetOrdersQuery,
+  useGetStockStatsQuery,
+  useSendChatMessageMutation,
+} from "@/redux"
 
 interface Message {
   id:        string
@@ -36,6 +42,16 @@ const QUICK_PROMPTS = [
 
 export default function StoreAssistantPage() {
   const { getToken } = useAuth()
+  const { data: productsData } = useGetProductsQuery()
+  const { data: ordersData } = useGetOrdersQuery()
+  const { data: stockStatsData } = useGetStockStatsQuery()
+  const [sendChatMessageMutation] = useSendChatMessageMutation()
+
+  const storeData = {
+    products: productsData?.data || [],
+    orders: ordersData?.data || [],
+    stockStats: stockStatsData?.data || {},
+  }
 
   const [messages,  setMessages]  = useState<Message[]>([
     {
@@ -47,7 +63,6 @@ export default function StoreAssistantPage() {
   ])
   const [input,     setInput]     = useState("")
   const [loading,   setLoading]   = useState(false)
-  const [storeData, setStoreData] = useState<any>(null)
 
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef  = useRef<HTMLInputElement>(null)
@@ -56,37 +71,6 @@ export default function StoreAssistantPage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
-
-  // ─── Load store data for context ───────────
-  useEffect(() => {
-    const loadStoreData = async () => {
-      try {
-        const token = await getToken()
-        const [productsRes, ordersRes, stockRes] = await Promise.all([
-          fetch("http://localhost:4002/api/store/products", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch("http://localhost:4002/api/store/orders", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch("http://localhost:4002/api/store/stock/stats", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-        ])
-
-        const products = await productsRes.json()
-        const orders   = await ordersRes.json()
-        const stock    = await stockRes.json()
-
-        setStoreData({
-          products:  products.data  || [],
-          orders:    orders.data    || [],
-          stockStats:stock.data     || {},
-        })
-      } catch {}
-    }
-    loadStoreData()
-  }, [])
 
   // ─── Send message ──────────────────────────
   const sendMessage = async (text?: string) => {
@@ -281,7 +265,7 @@ Always be helpful, professional, and encouraging.`
       try {
         const token = await getToken()
         await fetch(
-          "http://localhost:4002/api/store/stock/report/monthly",
+          "http://localhost:4000/api/store/stock/report/monthly",
           {
             method:  "POST",
             headers: {

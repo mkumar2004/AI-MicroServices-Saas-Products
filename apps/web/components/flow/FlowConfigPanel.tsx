@@ -539,7 +539,7 @@ function SheetPicker({ value, onChange, token }: {
     if (!token) return
     setLoading(true)
     setError("")
-    fetch("http://localhost:4009/api/flow/google/sheets", {
+    fetch("http://localhost:4000/api/flow/google/sheets", {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((r) => r.json())
@@ -556,7 +556,7 @@ function SheetPicker({ value, onChange, token }: {
     setCreating(true)
     try {
       const res  = await fetch(
-        "http://localhost:4009/api/flow/google/sheets/create",
+        "http://localhost:4000/api/flow/google/sheets/create",
         {
           method:  "POST",
           headers: {

@@ -1,7 +1,6 @@
 "use client"
 import { useState }  from "react"
 import { useRouter } from "next/navigation"
-import { useAuth }   from "@/context/AuthContext"
 import { useAudio }  from "@/hooks/useAudio"
 import {
   CreditCard, Smartphone, Banknote,
@@ -11,6 +10,7 @@ import {
   Volume2, VolumeX,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useProcessCheckoutMutation } from "@/redux"
 
 const SAMPLE_ITEMS = [
   { id: "1", productId: "p1", name: "iPhone 15 Pro",   price: 999, quantity: 1, image: "" },
@@ -22,9 +22,9 @@ type PaymentMethod = "card" | "upi" | "cod" | "netbanking"
 type Step          = "cart" | "address" | "payment" | "processing" | "success"
 
 export default function CheckoutPage() {
-  const router       = useRouter()
-  const { getToken } = useAuth()
+  const router = useRouter()
   const { enabled: audioEnabled, toggle: toggleAudio, play } = useAudio()
+  const [processCheckoutMutation] = useProcessCheckoutMutation()
 
   const [step,          setStep]          = useState<Step>("cart")
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card")
@@ -91,73 +91,33 @@ export default function CheckoutPage() {
     play.processing()
 
     try {
-      const token = await getToken()
-
-      const payRes = await fetch(
-        "http://localhost:4002/api/store/payment/simulate",
-        {
-          method:  "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization:  `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            amount: total,
-            method: paymentMethod,
-            upiId:  paymentMethod === "upi" ? upiId : undefined,
-          }),
-        }
-      )
-
-      const payData = await payRes.json()
-      if (!payData.success) {
-        play.failed()
-        throw new Error(payData.error)
-      }
-
-      const orderRes = await fetch(
-        "http://localhost:4002/api/store/payment/checkout",
-        {
-          method:  "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization:  `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            items: items.map((i) => ({
-              productId: i.productId,
-              name:      i.name,
-              price:     i.price,
-              quantity:  i.quantity,
-            })),
-            customer: {
-              name:  address.name,
-              email: address.email,
-              phone: address.phone,
-            },
-            paymentMethod,
-            paymentType: "online",
-            address,
-            subtotal,
-            tax,
-            shipping,
-            total,
-            cardLast4: paymentMethod === "card"
-              ? card.number.replace(/\s/g, "").slice(-4)
-              : null,
-            upiId: paymentMethod === "upi" ? upiId : null,
-          }),
-        }
-      )
-
-      const orderData = await orderRes.json()
-      if (!orderData.success) {
-        play.failed()
-        throw new Error(orderData.error)
-      }
+      const orderRes = await processCheckoutMutation({
+        items: items.map((i) => ({
+          productId: i.productId,
+          name:      i.name,
+          price:     i.price,
+          quantity:  i.quantity,
+        })),
+        customer: {
+          name:  address.name,
+          email: address.email,
+          phone: address.phone,
+        },
+        paymentMethod,
+        paymentType: "online",
+        address,
+        subtotal,
+        tax,
+        shipping,
+        total,
+        cardLast4: paymentMethod === "card"
+          ? card.number.replace(/\s/g, "").slice(-4)
+          : null,
+        upiId: paymentMethod === "upi" ? upiId : null,
+      }).unwrap()
 
       play.success()
-      setOrder(orderData.data)
+      setOrder(orderRes.data || { orderNumber: "ORD-" + Math.floor(Math.random() * 1000000) })
       setStep("success")
     } catch (error: any) {
       play.failed()

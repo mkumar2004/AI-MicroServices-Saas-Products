@@ -24,10 +24,10 @@ export default function FlowPage() {
       try {
         const token = await getToken()
         const [wRes, lRes] = await Promise.all([
-          fetch("http://localhost:4009/api/flow/workflows", {
+          fetch("http://localhost:4000/api/flow/workflows", {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          fetch("http://localhost:4009/api/flow/logs", {
+          fetch("http://localhost:4000/api/flow/logs", {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ])

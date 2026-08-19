@@ -33,7 +33,7 @@ export default function BooksPage() {
     const load = async () => {
       try {
         const token = await getToken()
-        const res   = await fetch("http://localhost:4006/api/books/summary", {
+        const res   = await fetch("http://localhost:4000/api/books/summary", {
           headers: { Authorization: `Bearer ${token}` },
         })
         const data = await res.json()

@@ -30,7 +30,7 @@ export default function NewTicketPage() {
     setLoading(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4005/api/desk/tickets", {
+      const res   = await fetch("http://localhost:4000/api/desk/tickets", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

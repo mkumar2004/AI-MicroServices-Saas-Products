@@ -32,7 +32,7 @@ export default function InvoicesPage() {
   const fetchInvoices = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4006/api/books/invoices", {
+      const res   = await fetch("http://localhost:4000/api/books/invoices", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -47,7 +47,7 @@ export default function InvoicesPage() {
   const updateStatus = async (id: string, status: string) => {
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4006/api/books/invoices/${id}/status`, {
+      await fetch(`http://localhost:4000/api/books/invoices/${id}/status`, {
         method:  "PUT",
         headers: {
           "Content-Type": "application/json",

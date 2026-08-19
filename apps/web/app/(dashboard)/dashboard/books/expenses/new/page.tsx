@@ -30,7 +30,7 @@ export default function NewExpensePage() {
     setLoading(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4006/api/books/expenses", {
+      const res   = await fetch("http://localhost:4000/api/books/expenses", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

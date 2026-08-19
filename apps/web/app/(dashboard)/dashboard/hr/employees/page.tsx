@@ -1,59 +1,24 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/context/AuthContext"
 import Link from "next/link"
 import { Plus, Users, Trash2, Pencil } from "lucide-react"
 import toast from "react-hot-toast"
-
-interface Employee {
-  id:         string
-  employeeId: string
-  firstName:  string
-  lastName:   string
-  email:      string
-  department: string
-  position:   string
-  salary:     number
-  joinDate:   string
-  status:     string
-}
+import { useGetEmployeesQuery, useDeleteEmployeeMutation } from "@/redux"
 
 export default function EmployeesPage() {
-  const { getToken } = useAuth()
-  const [employees, setEmployees] = useState<Employee[]>([])
-  const [loading,   setLoading]   = useState(true)
+  const { data: employeesData, isLoading: loading } = useGetEmployeesQuery()
+  const [deleteEmployeeMutation] = useDeleteEmployeeMutation()
 
-  const fetchEmployees = async () => {
-    try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4007/api/hr/employees", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      if (data.success) setEmployees(data.data)
-    } catch {
-      toast.error("Failed to load employees")
-    } finally {
-      setLoading(false)
-    }
-  }
+  const employees = employeesData?.data || []
 
   const deleteEmployee = async (id: string) => {
     if (!confirm("Delete this employee?")) return
     try {
-      const token = await getToken()
-      await fetch(`http://localhost:4007/api/hr/employees/${id}`, {
-        method:  "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      await deleteEmployeeMutation(id).unwrap()
       toast.success("Employee deleted")
-      fetchEmployees()
     } catch {
       toast.error("Failed to delete")
     }
   }
-
-  useEffect(() => { fetchEmployees() }, [])
 
   if (loading) {
     return (
@@ -115,14 +80,14 @@ export default function EmployeesPage() {
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
                         <span className="text-white text-xs font-semibold">
-                          {emp.firstName[0]}{emp.lastName?.[0]}
+                          {(emp.firstName?.[0] || emp.name?.[0] || "E")}{(emp.lastName?.[0] || "")}
                         </span>
                       </div>
                       <div>
                         <p className="font-medium text-white">
-                          {emp.firstName} {emp.lastName}
+                          {emp.firstName ? `${emp.firstName} ${emp.lastName || ""}` : emp.name || "Employee"}
                         </p>
-                        <p className="text-xs text-gray-500">{emp.employeeId}</p>
+                        <p className="text-xs text-gray-500">{emp.employeeId || emp.id}</p>
                       </div>
                     </div>
                   </td>

@@ -30,7 +30,7 @@ export default function ContactsPage() {
   const fetchContacts = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4003/api/crm/contacts", {
+      const res   = await fetch("http://localhost:4000/api/crm/contacts", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -46,7 +46,7 @@ export default function ContactsPage() {
     if (!confirm("Delete this contact?")) return
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4003/api/crm/contacts/${id}`, {
+      await fetch(`http://localhost:4000/api/crm/contacts/${id}`, {
         method:  "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

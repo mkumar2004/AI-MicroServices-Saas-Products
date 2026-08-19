@@ -24,7 +24,7 @@ export default function InboxPage() {
   const fetchEmails = async () => {
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4004/api/mail?folder=inbox", {
+      const res   = await fetch("http://localhost:4000/api/mail?folder=inbox", {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
@@ -39,7 +39,7 @@ export default function InboxPage() {
   const deleteEmail = async (id: string) => {
     try {
       const token = await getToken()
-      await fetch(`http://localhost:4004/api/mail/${id}`, {
+      await fetch(`http://localhost:4000/api/mail/${id}`, {
         method:  "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

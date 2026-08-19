@@ -184,7 +184,7 @@
 
     try {
       const res  = await fetch(
-        `http://localhost:4002/api/store/products/public?storeSlug=${storeSlug}`
+        `http://localhost:4000/api/store/products/public?storeSlug=${storeSlug}`
       )
       const data = await res.json()
       products   = data.data || []
@@ -192,7 +192,7 @@
     } catch (err) {
       container.innerHTML = `
         <div class="ns-loading" style="color:#ef4444;">
-          Failed to load store. Make sure store-service is running.
+          Failed to load store. Make sure backend API is running.
         </div>
       `
     }

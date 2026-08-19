@@ -1,8 +1,12 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/context/AuthContext"
+import { useState } from "react"
 import { Calendar, Plus, Check, X } from "lucide-react"
 import toast from "react-hot-toast"
+import {
+  useGetLeavesQuery,
+  useApplyLeaveMutation,
+  useUpdateLeaveStatusMutation,
+} from "@/redux"
 
 interface Leave {
   id:           string
@@ -22,9 +26,11 @@ const statusColors: Record<string, string> = {
 }
 
 export default function LeavesPage() {
-  const { getToken } = useAuth()
-  const [leaves,  setLeaves]  = useState<Leave[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data: leavesData, isLoading: loading } = useGetLeavesQuery()
+  const [applyLeaveMutation] = useApplyLeaveMutation()
+  const [updateLeaveStatusMutation] = useUpdateLeaveStatusMutation()
+
+  const leaves: Leave[] = leavesData?.data || []
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({
     employeeId:   "",
@@ -35,62 +41,26 @@ export default function LeavesPage() {
     reason:       "",
   })
 
-  const fetchLeaves = async () => {
-    try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4007/api/hr/leaves", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      if (data.success) setLeaves(data.data)
-    } catch {
-      toast.error("Failed to load leaves")
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const applyLeave = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4007/api/hr/leaves", {
-        method:  "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
-      })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.error)
+      const res = await applyLeaveMutation(form).unwrap()
+      if (!res.success) throw new Error("Failed to apply leave")
       toast.success("Leave applied!")
       setShowForm(false)
-      fetchLeaves()
     } catch (error: any) {
-      toast.error(error.message)
+      toast.error(error.message || "Failed to apply leave")
     }
   }
 
   const updateStatus = async (id: string, status: string) => {
     try {
-      const token = await getToken()
-      await fetch(`http://localhost:4007/api/hr/leaves/${id}/status`, {
-        method:  "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status }),
-      })
+      await updateLeaveStatusMutation({ id, status }).unwrap()
       toast.success(`Leave ${status}`)
-      fetchLeaves()
     } catch {
       toast.error("Failed to update")
     }
   }
-
-  useEffect(() => { fetchLeaves() }, [])
 
   return (
     <div className="space-y-6">

@@ -1,6 +1,6 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useAuth }             from "@/context/AuthContext"
+import { useState } from "react"
+import { useAuth } from "@/context/AuthContext"
 import {
   Package, AlertTriangle, XCircle,
   CheckCircle, TrendingDown, Mail,
@@ -8,32 +8,25 @@ import {
   BarChart3, Loader2, Bell,
 } from "lucide-react"
 import toast from "react-hot-toast"
-
-interface Product {
-  id:    string
-  name:  string
-  stock: number
-  price: number
-  sku?:  string
-  category?: string
-  images?:   string[]
-}
-
-interface StockStats {
-  total:       number
-  outOfStock:  number
-  lowStock:    number
-  healthy:     number
-  totalValue:  number
-  healthScore: number
-}
+import {
+  useGetStockQuery,
+  useGetStockStatsQuery,
+  useGetStockLogsQuery,
+  useUpdateStockMutation,
+} from "@/redux"
 
 export default function StockPage() {
   const { getToken } = useAuth()
+  const { data: stockData, isLoading: stockLoading, refetch: refetchStock } = useGetStockQuery()
+  const { data: statsData, refetch: refetchStats } = useGetStockStatsQuery()
+  const { data: logsData, refetch: refetchLogs } = useGetStockLogsQuery()
+  const [updateStockMutation] = useUpdateStockMutation()
 
-  const [products,   setProducts]   = useState<Product[]>([])
-  const [stats,      setStats]      = useState<StockStats | null>(null)
-  const [loading,    setLoading]    = useState(true)
+  const products = stockData?.data || []
+  const stats = statsData?.data || null
+  const logs = logsData?.data || []
+  const loading = stockLoading
+
   const [editing,    setEditing]    = useState<string | null>(null)
   const [editValue,  setEditValue]  = useState("")
   const [editReason, setEditReason] = useState("")
@@ -41,70 +34,25 @@ export default function StockPage() {
   const [sending,    setSending]    = useState(false)
   const [alertEmail, setAlertEmail] = useState("")
   const [showEmail,  setShowEmail]  = useState(false)
-  const [logs,       setLogs]       = useState<any[]>([])
   const [showLogs,   setShowLogs]   = useState(false)
 
-  const fetchData = async () => {
-    setLoading(true)
-    try {
-      const token = await getToken()
-      const [productsRes, statsRes, logsRes] = await Promise.all([
-        fetch("http://localhost:4002/api/store/stock", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch("http://localhost:4002/api/store/stock/stats", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch("http://localhost:4002/api/store/stock/logs", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-      ])
-
-      const productsData = await productsRes.json()
-      const statsData    = await statsRes.json()
-      const logsData     = await logsRes.json()
-
-      if (productsData.success) setProducts(productsData.data)
-      if (statsData.success)    setStats(statsData.data)
-      if (logsData.success)     setLogs(logsData.data)
-    } catch {
-      toast.error("Failed to load stock data")
-    } finally {
-      setLoading(false)
-    }
+  const fetchData = () => {
+    refetchStock()
+    refetchStats()
+    refetchLogs()
   }
-
-  useEffect(() => { fetchData() }, [])
 
   // ─── Update stock ──────────────────────────
   const updateStock = async (productId: string) => {
     if (!editValue) { toast.error("Enter stock value"); return }
     try {
-      const token = await getToken()
-      const res   = await fetch(
-        `http://localhost:4002/api/store/stock/${productId}`,
-        {
-          method:  "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization:  `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            stock:  Number(editValue),
-            reason: editReason || "Manual update",
-          }),
-        }
-      )
-      const data = await res.json()
-      if (!data.success) throw new Error(data.error)
-
+      await updateStockMutation({ id: productId, stock: Number(editValue) }).unwrap()
       toast.success(`Stock updated!`)
       setEditing(null)
       setEditValue("")
       setEditReason("")
-      fetchData()
     } catch (error: any) {
-      toast.error(error.message)
+      toast.error(error.message || "Failed to update stock")
     }
   }
 
@@ -115,7 +63,7 @@ export default function StockPage() {
     try {
       const token = await getToken()
       const res   = await fetch(
-        "http://localhost:4002/api/store/stock/report/monthly",
+        "http://localhost:4000/api/store/stock/report/monthly",
         {
           method:  "POST",
           headers: {
@@ -143,7 +91,7 @@ export default function StockPage() {
     try {
       const token = await getToken()
       const res   = await fetch(
-        "http://localhost:4002/api/store/stock/alert/test",
+        "http://localhost:4000/api/store/stock/alert/test",
         {
           method:  "POST",
           headers: {

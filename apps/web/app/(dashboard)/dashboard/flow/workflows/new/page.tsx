@@ -51,7 +51,7 @@ export default function NewWorkflowPage() {
     setLoading(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4009/api/flow/workflows", {
+      const res   = await fetch("http://localhost:4000/api/flow/workflows", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",
@@ -170,7 +170,7 @@ export default function NewWorkflowPage() {
                 Your webhook URL will be generated after saving:
               </p>
               <p className="text-xs text-blue-400 font-mono mt-1">
-                POST http://localhost:4009/api/flow/webhook/YOUR_ORG_ID/WORKFLOW_ID
+                POST http://localhost:4000/api/flow/webhook/YOUR_ORG_ID/WORKFLOW_ID
               </p>
             </div>
           )}

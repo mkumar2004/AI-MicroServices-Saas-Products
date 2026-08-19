@@ -24,7 +24,7 @@ export default function LogsPage() {
     const load = async () => {
       try {
         const token = await getToken()
-        const res   = await fetch("http://localhost:4009/api/flow/logs", {
+        const res   = await fetch("http://localhost:4000/api/flow/logs", {
           headers: { Authorization: `Bearer ${token}` },
         })
         const data = await res.json()

@@ -28,7 +28,7 @@ export default function ComposePage() {
     setLoading(true)
     try {
       const token = await getToken()
-      const res   = await fetch("http://localhost:4004/api/mail/send", {
+      const res   = await fetch("http://localhost:4000/api/mail/send", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",
@@ -50,7 +50,7 @@ export default function ComposePage() {
   const handleDraft = async () => {
     try {
       const token = await getToken()
-      await fetch("http://localhost:4004/api/mail/draft", {
+      await fetch("http://localhost:4000/api/mail/draft", {
         method:  "POST",
         headers: {
           "Content-Type": "application/json",

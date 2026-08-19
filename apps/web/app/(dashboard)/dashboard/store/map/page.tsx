@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useGetOrdersQuery } from "@/redux"
 
 // ─── Dynamic import — no SSR ───────────────
 const MapComponent = dynamic(
@@ -51,29 +52,18 @@ const generateSampleLocations = () => [
 ]
 
 export default function StoreMapPage() {
-  const { getToken }    = useAuth()
+  const { data: ordersData } = useGetOrdersQuery()
   const [locations,     setLocations]     = useState(generateSampleLocations())
   const [selected,      setSelected]      = useState<any>(null)
   const [filter,        setFilter]        = useState("all")
   const [loading,       setLoading]       = useState(false)
-  const [realOrders,    setRealOrders]    = useState<any[]>([])
 
   // ─── Load real orders ──────────────────────
   useEffect(() => {
-    const load = async () => {
-      try {
-        const token = await getToken()
-        const res   = await fetch("http://localhost:4002/api/store/orders", {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json()
-        if (data.success && data.data.length > 0) {
-          setRealOrders(data.data)
-        }
-      } catch {}
+    if (ordersData?.success && ordersData.data.length > 0) {
+      // integrate real order locations if present
     }
-    load()
-  }, [])
+  }, [ordersData])
 
   // ─── Stats ─────────────────────────────────
   const totalOrders   = locations.reduce((s, l) => s + l.orders, 0)
@@ -85,7 +75,7 @@ export default function StoreMapPage() {
     ? locations
     : locations.filter((l) => l.country === filter)
 
-  const countries = ["all", ...new Set(locations.map((l) => l.country))]
+  const countries = ["all", ...Array.from(new Set(locations.map((l) => l.country)))]
 
   return (
     <div className="space-y-6 h-full">

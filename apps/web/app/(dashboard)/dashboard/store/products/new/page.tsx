@@ -1,15 +1,14 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { useAuth } from "@/context/AuthContext"
 import toast from "react-hot-toast"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
+import { useCreateProductMutation } from "@/redux"
 
 export default function NewProductPage() {
-  const router    = useRouter()
-  const { getToken } = useAuth()
-  const [loading, setLoading] = useState(false)
+  const router = useRouter()
+  const [createProductMutation, { isLoading: loading }] = useCreateProductMutation()
   const [form, setForm] = useState({
     name:         "",
     description:  "",
@@ -29,25 +28,19 @@ export default function NewProductPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
     try {
-      const token = await getToken()
-      const res   = await fetch("http://localhost:4002/api/store/products", {
-        method:  "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:  `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
-      })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.error)
+      await createProductMutation({
+        name: form.name,
+        description: form.description,
+        price: Number(form.price),
+        sku: form.sku,
+        stock: Number(form.stock),
+        category: form.category,
+      }).unwrap()
       toast.success("Product created!")
       router.push("/dashboard/store/products")
     } catch (error: any) {
       toast.error(error.message || "Failed to create product")
-    } finally {
-      setLoading(false)
     }
   }
 
