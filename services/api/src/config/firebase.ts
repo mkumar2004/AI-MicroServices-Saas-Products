@@ -10,7 +10,7 @@ dotenv.config({ path: path.resolve(__dirname, "../../../../.env") })
 dotenv.config({ path: path.resolve(process.cwd(), "../../.env") })
 dotenv.config({ path: path.resolve(process.cwd(), ".env") })
 
-const projectId   = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "ai-travel-planner-11b15"
+const projectId   = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "nexaos-dev-project"
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL
 const privateKey  = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n")
 
